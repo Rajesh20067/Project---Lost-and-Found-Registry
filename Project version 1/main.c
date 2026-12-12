@@ -8,7 +8,7 @@ int main(void)
     // 1.TITLE 
     printf("================================================================================\n");
      printf("              LOST & FOUND REGISTRY           \n");
-    printf("=========================================================================\n\n");
+    printf("================================================================================\n\n");
 
     // 2.SYSTEM INFORMATION
    printf("Institution\t: North South University\n");
@@ -72,9 +72,9 @@ printf("Found Items  \t\t\t 6\n");
 
 
 // 7.IMPORTANT INFORMATION
-    printf("=================================================================\n");
+    printf("===========================================================================\n");
     printf("                  IMPORTANT INFORMATION \n");
-    printf("================================================================\n\n");
+    printf("===========================================================================\n\n");
 
     printf("1.Lost items should be reported asap.\n");
     printf("2.Found items should be submitted to Student Affairs.\n");
@@ -83,9 +83,9 @@ printf("Found Items  \t\t\t 6\n");
 
 
     // 8.CONTACT INFORMATION DETAILS
-    printf("=====================================================\n");
+    printf("===========================================================================\n");
     printf("                CONTACT INFORMATION\n");
-    printf("=========================================================\n\n");
+    printf("============================================================================\n\n");
 
    printf("Department\t:lost and found \n");
 printf("Office\t: Administration Building\n");
