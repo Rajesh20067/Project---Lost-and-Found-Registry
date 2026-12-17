@@ -1,247 +1,291 @@
-//PROJECT VERSION 5
-
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 
 #define VAT 0.05
-#define DAILY_FINE 25.0
+#define FINE 25.0
 #define MAX 100
 
-int id[MAX], days[MAX], status[MAX], category[MAX], count = 0;
+int id[MAX], days[MAX], status[MAX], cat[MAX], synced[MAX];
+int count = 0;
 
-char name[MAX][31];
-double value[MAX], fine, vat, grand_total = 0;
+char name[MAX][31], place[MAX][100];
+double value[MAX];
 
-char category_name[4][12] = {"", "Electronics", "Documents", "Other"};
+char *cat_name[] = {"", "Electronics", "Documents", "Other"};
 
-void banner(void)
+void save(void);
+
+void clear_line(void)
 {
-    printf(" << LOST AND FOUND REGISTRY >>\n");
-}
+    int ch;
 
-/* reads a number and clears the rest of the line, gives -1 for wrong input */
-int read_number(void)
-{
-    int number = -1;
-
-    scanf("%d", &number);
-    while (getchar() != '\n');
-   { return number; }
-}
-
-double read_value(void)
-{
-    double number = -1;
-
-    scanf("%lf", &number);
-    while (getchar() != '\n');
-    return number;
-}
-
-int read_id(void)
-{
-    int key;
-
-    printf("Enter Item ID>  ");
-    key = read_number();
-
-    while (key <= 0)
+    while ((ch = getchar()) != '\n' && ch != EOF)
     {
-        printf("ID must be positive. Enter again> ");
-        key = read_number();
     }
-    return key;
+}
+
+void lower(char *s)
+{
+    int i;
+
+    for (i = 0; s[i] != '\0'; i++)
+    {
+        s[i] = tolower((unsigned char)s[i]);
+    }
+}
+
+int get_int(void)
+{
+    int n;
+
+    if (scanf("%d", &n) != 1)
+    {
+        clear_line();
+        return -1;
+    }
+
+    clear_line();
+    return n;
+}
+
+double get_double(void)
+{
+    double n;
+
+    if (scanf("%lf", &n) != 1)
+    {
+        clear_line();
+        return -1;
+    }
+
+    clear_line();
+    return n;
+}
+
+int get_id(void)
+{
+    int n;
+
+    printf("Item ID> ");
+    n = get_int();
+
+    while (n <= 0)
+    {
+        printf("ID must be positivegive again!> ");
+        n = get_int();
+    }
+
+    return n;
 }
 
 void read_record(int i)
 {
-    printf("Enter Item Name (no space)> ");
+    printf("Item name>  ");
     scanf("%30s", name[i]);
-    while (getchar() != '\n');
+    clear_line();
+    lower(name[i]);
 
-    printf("Enter Category (1.Electronics 2.Documents 3.Other)> ");
-    category[i] = read_number();
+    printf("Category (1.Electronics 2.Documents 3.Other)> ");
+    cat[i] = get_int();
 
-    while (category[i] < 1 || category[i] > 3)
+    while (cat[i] < 1 || cat[i] > 3)
     {
-        printf("Category must be 1 to 3. Enter again> ");
-        category[i] = read_number();
+        printf("Pick 1 to 3!!> ");
+        cat[i] = get_int();
     }
 
-    printf("Enter Item Value> ");
-    value[i] = read_value();
+    printf("Location> ");
+    scanf("%99s", place[i]);
+    clear_line();
 
-    while (value[i] < 0)
+    if (status[i] == 1)
     {
-        printf(" The Value cannot be negative. Please enter again> ");
-        value[i] = read_value();
+        printf("Estimated value> ");
+        value[i] = get_double();
+
+        while (value[i] < 0)
+        {
+            printf("Can't be negative> ");
+            value[i] = get_double();
+        }
+
+        days[i] = 0;
+    }
+    else
+    {
+        value[i] = 0;
+
+        printf("Days in storage> ");
+        days[i] = get_int();
+
+        while (days[i] < 0)
+        {
+            printf("Cannot be negative> ");
+            days[i] = get_int();
+        }
     }
 
-    printf("Enter Days in Storage> ");
-    days[i] = read_number();
-
-    while (days[i] < 0)
-    {
-        printf("Days cannot be negative. Enter again> ");
-        days[i] = read_number();
-    }
+    synced[i] = 0;
 }
 
-double calculate_total(int d, double v)
+double total_cost(int i)
 {
-    fine = d * DAILY_FINE;
-    vat = v * VAT;
-    return (fine + vat);
+    return days[i] * FINE + value[i] * VAT;
 }
 
-void print_record(int n)
+void print_record(int i)
 {
-    int i, j;
-    double total = calculate_total(days[n], value[n]);
+    // int j, k;
 
-    if (status[n] == 1)
-        printf("\nStatus: LOST ITEM!!\n");
-    else if (status[n] == 2)
-        printf("\nStatus: FOUND ITEM!!!\n");
+    printf("\nStatus: %s\n", status[i] == 1 ? "LOST" : "FOUND");
+    printf("Name: %s\n", name[i]);
+    printf("Category: %s\n", cat_name[cat[i]]);
+    printf("Location: %s\n", place[i]);
+    printf("Sync: %s\n", synced[i] == 1 ? "Synchronized" : "Unsynchronized");
 
-    printf("Name: %s    Category: %s\n\n", name[n], category_name[category[n]]);
-
-    for (i = 1; i <= 2; i++)
+    for (int j = 1; j <= 2; j++)
     {
-        for (j = 1; j <= 9; j++)
-            printf("----------");
+        for (int k = 1; k <= 9; k++)
+        {
+            printf("-----------");
+        }
+
         printf("\n");
     }
 
-    for (i = 1; i <= 6; i++)
-    {
-        if (i == 1)
-            printf("ID\t\t");
-        else if (i == 2)
-            printf("DAYS\t\t");
-        else if (i == 3)
-            printf("VALUE\t\t");
-        else if (i == 4)
-            printf("FINE\t\t");
-        else if (i == 5)
-            printf("VAT\t\t");
-        else if (i == 6)
-            printf("TOTAL\n");
-    }
+    printf("%-6s %-6s %-9s %-9s %-9s %-9s\n",
+           "ID", "Days", "Value", "Fine", "VAT", "Total");
 
-    printf("%d\t\t%d\t\t%.2lf\t\t%.2lf\t\t%.2lf\t\t%.2lf\n",
-           id[n], days[n], value[n], fine, vat, total);
+    printf("%-6d %-6d %-9.2f %-9.2f %-9.2f %-9.2f\n",
+           id[i], days[i], value[i],
+           days[i] * FINE, value[i] * VAT, total_cost(i));
 
-    for (i = 1; i <= 2; i++)
+    for (int j = 1; j <= 2; j++)
     {
-        for (j = 1; j <= 9; j++)
-           { printf("----------"); }
-        printf("\n\n");
+        for (int k = 1; k <= 9; k++)
+        {
+            printf("-----------");
+        }
+
+        printf("\n");
     }
 }
 
-/* two answers come back through pointers */
-void search_by_id(int key, int *pos, int *found)
+int search_id(int key)
 {
     int i;
-
-    *pos = -1;
-    *found = 0;
 
     for (i = 0; i < count; i++)
     {
         if (id[i] == key)
-        {
-            *pos = i;
-            *found = 1;
-        }
+            return i;
     }
+
+    return -1;
 }
 
 int find_record(void)
 {
-    int pos, found;
+    int pos = search_id(get_id());
 
-    search_by_id(read_id(), &pos, &found);
-    if (!found)
+    if (pos == -1)
         printf("Item not found.\n");
 
     return pos;
 }
 
-void add_record(int choice)
+void add_record(int type)
 {
-    int key, pos, found;
+    int key;
 
     if (count == MAX)
     {
-        printf("Registry is full.\n");
+        printf("Registryy is FULL!!\n");
         return;
     }
 
-    key = read_id();
-    search_by_id(key, &pos, &found);
+    key = get_id();
 
-    if (found)
+    if (search_id(key) != -1)
     {
-        printf("This ID is already used.\n");
+        printf("This ID is already been used.\n");
         return;
     }
 
     id[count] = key;
-    status[count] = choice;
+    status[count] = type;
+
     read_record(count);
-    print_record(count);
+
     count++;
+    save();
+    print_record(count - 1);
 }
 
-/* summary with a 2-D array: category (row) by lost/found (column) */
 void show_summary(void)
 {
     int table[4][3] = {{0}};
+    double sum = 0;
     int i;
 
-    grand_total = 0;
     for (i = 0; i < count; i++)
     {
-        grand_total += calculate_total(days[i], value[i]);
-        table[category[i]][status[i]]++;
+        sum += total_cost(i);
+        table[cat[i]][status[i]]++;
     }
 
-    printf("Total Records: %d\n", count);
-    printf("Grand Total: %.2lf\n\n", grand_total);
-
+    printf("\nRecords: %d\nGrand total: %.2f\n\n", count, sum);
     printf("CATEGORY\tLOST\tFOUND\n");
+
     for (i = 1; i <= 3; i++)
-        printf("%-12s\t%d\t%d\n", category_name[i], table[i][1], table[i][2]);
+    {
+        printf("%-12s\t%d\t%d\n", cat_name[i], table[i][1], table[i][2]);
+    }
 }
 
-void search_by_name(void)
+int find_part(char s1[], char s2[])
+{
+    int i, len;
+    char temp[31];
+
+    len = strlen(s2);
+
+    for (i = 0; i <= strlen(s1) - len; i++)
+    {
+        strncpy(temp, s1 + i, len);
+        temp[len] = '\0';
+
+        if (strcmp(temp, s2) == 0)
+            return i;
+    }
+
+    return -1;
+}
+
+void search_name(void)
 {
     char part[31];
-    int i, j, matches = 0;
+    int i, found = 0;
 
-    printf("Enter part of name> ");
+    printf("Part of the name> ");
     scanf("%30s", part);
-    while (getchar() != '\n');
+    clear_line();
+
+    lower(part);
 
     for (i = 0; i < count; i++)
     {
-        for (j = 0; name[i][j] != '\0'; j++)
+        if (find_part(name[i], part) != -1)
         {
-            if (strncmp(&name[i][j], part, strlen(part)) == 0)
-            {
-                print_record(i);
-                matches++;
-                break;
-            }
+            print_record(i);
+            found++;
         }
     }
 
-    if (matches == 0)
-        printf("Item not found.\n");
+    if (!found)
+        printf("Item not FOUND dearr.\n");
 }
-
 void update_record(void)
 {
     int n = find_record();
@@ -249,16 +293,17 @@ void update_record(void)
     if (n == -1)
         return;
 
-    printf("Enter Status (1=Lost, 2=Found)> ");
-    status[n] = read_number();
+    printf("Status (1=Lost, 2=Found)> ");
+    status[n] = get_int();
 
     while (status[n] != 1 && status[n] != 2)
     {
-        printf("Enter 1 or 2> ");
-        status[n] = read_number();
+        printf("Enter 1 or 2!! > ");
+        status[n] = get_int();
     }
 
     read_record(n);
+    save();
     print_record(n);
 }
 
@@ -272,17 +317,23 @@ void delete_record(void)
     for (i = n; i < count - 1; i++)
     {
         id[i] = id[i + 1];
-        strcpy(name[i], name[i + 1]);
         status[i] = status[i + 1];
-        category[i] = category[i + 1];
+        cat[i] = cat[i + 1];
         days[i] = days[i + 1];
         value[i] = value[i + 1];
+        synced[i] = synced[i + 1];
+
+        strcpy(name[i], name[i + 1]);
+        strcpy(place[i], place[i + 1]);
     }
+
     count--;
+    save();
+
     printf("Item deleted.\n");
 }
 
-void save_to_file(void)
+void save(void)
 {
     FILE *fp = fopen("lost_found.txt", "w");
     int i;
@@ -294,22 +345,41 @@ void save_to_file(void)
     }
 
     for (i = 0; i < count; i++)
-        fprintf(fp, "%d %s %d %d %d %.2lf\n",
-                id[i], name[i], status[i], category[i], days[i], value[i]);
+    {
+        if (fprintf(fp, "%d %s %d %d %s %d %.2f %d\n",
+                    id[i], name[i], status[i], cat[i],
+                    place[i], days[i], value[i], 1) < 0)
+        {
+            printf("Cannot save the file.\n");
+            fclose(fp);
+            return;
+        }
+
+        synced[i] = 1;
+    }
+
     fclose(fp);
 }
 
-void load_from_file(void)
+void load(void)
 {
     FILE *fp = fopen("lost_found.txt", "r");
 
     if (fp == NULL)
         return;
 
-    while (count < MAX &&
-           fscanf(fp, "%d %30s %d %d %d %lf", &id[count], name[count],
-                  &status[count], &category[count], &days[count], &value[count]) == 6)
+    while (count < MAX)
+    {
+        if (fscanf(fp, "%d %30s %d %d %99s %d %lf %d",
+                   &id[count], name[count], &status[count],
+                   &cat[count], place[count], &days[count],
+                   &value[count], &synced[count]) != 8)
+            break;
+
+        lower(name[count]);
         count++;
+    }
+
     fclose(fp);
 }
 
@@ -317,16 +387,17 @@ int main(void)
 {
     int choice, i, n;
 
-    banner();
-    load_from_file();
+    printf("\n << LOST AND FOUND REGISTRY >>\n");
+
+    load();
 
     do
     {
-        printf("\n1. Report Lost\n2. Report Found\n");
-        printf("3. Show Summary\n4. Exit\n");
-        printf("5. Search by ID\n6. Search by Name\n");
-        printf("7. Update\n8. Delete\n9. List All\n\nChoice> ");
-        choice = read_number();
+        printf("\n1. Report Lost\n2. Report Found\n3. Summary\n4. Exit\n");
+        printf("5. Search by ID\n6. Search by Name\n7. Update\n8. Delete\n");
+        printf("9. List All\n\nChoice> ");
+
+        choice = get_int();
 
         switch (choice)
         {
@@ -340,18 +411,17 @@ int main(void)
             break;
 
         case 4:
-            save_to_file();
+            save();
             printf("Thank You!!!\n");
             break;
 
         case 5:
-            n = find_record();
-            if (n != -1)
+            if ((n = find_record()) != -1)
                 print_record(n);
             break;
 
         case 6:
-            search_by_name();
+            search_name();
             break;
 
         case 7:
@@ -364,14 +434,16 @@ int main(void)
 
         case 9:
             for (i = 0; i < count; i++)
+            {
                 print_record(i);
+            }
             break;
 
         default:
-            printf("Invalid Choice!\n");
+            printf("Invalid choice!\n");
         }
-    }
-    while (choice != 4);
+
+    } while (choice != 4);
 
     return 0;
 }
