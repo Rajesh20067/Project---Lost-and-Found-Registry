@@ -72,7 +72,7 @@ int get_id(void)
 
     while (n <= 0)
     {
-        printf("ID must be positivegive again!> ");
+        printf("ID must be positive.Give again!> ");
         n = get_int();
     }
 
@@ -136,7 +136,7 @@ double total_cost(int i)
 
 void print_record(int i)
 {
-    // int j, k;
+    
 
     printf("\nStatus: %s\n", status[i] == 1 ? "LOST" : "FOUND");
     printf("Name: %s\n", name[i]);
