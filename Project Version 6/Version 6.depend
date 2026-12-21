@@ -1,0 +1,6 @@
+# depslib dependency file v1.0
+1797843127 source:c:\users\arabi\desktop\project version 6\version 6\main.c
+	<stdio.h>
+	<string.h>
+	<ctype.h>
+
