@@ -281,7 +281,7 @@ void print_record(struct Record r)
     }
 }
 
-/* binary search by calling itself, the array is always sorted by ID */
+
 int search_id(struct Record a[], int low, int high, int key)
 {
     int mid;
@@ -331,7 +331,7 @@ void add_record(int type)
 
     r = read_record(key, type);
 
-    /* push bigger IDs one step right so the array stays sorted */
+    
     pos = count;
 
     while (pos > 0 && item[pos - 1].id > key)
