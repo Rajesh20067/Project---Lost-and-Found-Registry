@@ -331,7 +331,7 @@ void add_record(int type)
 
     r = read_record(key, type);
 
-    
+
     pos = count;
 
     while (pos > 0 && item[pos - 1].id > key)
@@ -500,45 +500,70 @@ void delete_record(void)
 
 void save(void)
 {
-    FILE *fp = fopen("lost_found.dat", "wb");
-    int i;
+FILE *fp = fopen("lost_found.txt", "w");
+int i;
 
-    if (fp == NULL)
-    {
-        printf("Cannot save the file.\n");
-        return;
-    }
-
-    for (i = 0; i < count; i++)
-    {
-        item[i].synced = 1;
-
-        if (fwrite(&item[i], sizeof(struct Record), 1, fp) != 1)
-        {
-            printf("Cannot save the file.\n");
-            fclose(fp);
-            return;
-        }
-    }
-
-    fclose(fp);
+if (fp == NULL)
+{
+printf("Cannot save the file.\n");
+return;
 }
+
+for (i = 0; i < count; i++)
+{
+item[i].synced = 1;
+
+fprintf(fp, "%d %d %d %d %d %s %s %f %d %d %d %d %d %d\n",
+item[i].id,
+item[i].status,
+item[i].cat,
+item[i].days,
+item[i].synced,
+item[i].name,
+item[i].place,
+item[i].value,
+item[i].date.day,
+item[i].date.month,
+item[i].date.year,
+item[i].collect_date.day,
+item[i].collect_date.month,
+item[i].collect_date.year);
+}
+
+fclose(fp);
+}
+
+
 
 void load(void)
 {
-    FILE *fp = fopen("lost_found.dat", "rb");
+FILE *fp = fopen("lost_found.txt", "r");
 
-    if (fp == NULL)
-        return;
+if (fp == NULL)
+return;
 
-    while (count < MAX && fread(&item[count], sizeof(struct Record), 1, fp) == 1)
-    {
-        count++;
-    }
-
-    fclose(fp);
+while (count < MAX &&
+fscanf(fp, "%d %d %d %d %d %30s %99s %lf %d %d %d %d %d %d",
+&item[count].id,
+&item[count].status,
+&item[count].cat,
+&item[count].days,
+&item[count].synced,
+item[count].name,
+item[count].place,
+&item[count].value,
+&item[count].date.day,
+&item[count].date.month,
+&item[count].date.year,
+&item[count].collect_date.day,
+&item[count].collect_date.month,
+&item[count].collect_date.year) == 14)
+{
+count++;
 }
 
+fclose(fp);
+}
 int main(void)
 {
     int choice, i, n;
